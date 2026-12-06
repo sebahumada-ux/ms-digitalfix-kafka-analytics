@@ -19,7 +19,7 @@ public class KafkaErrorsConfig {
 
     @Bean
     public CommonErrorHandler kafkaErrorHandler(
-            KafkaTemplate<String, String> kafka) {
+            KafkaTemplate<String, Object> kafka) {
 
         DeadLetterPublishingRecoverer recuperador =
                 new DeadLetterPublishingRecoverer(
@@ -39,6 +39,8 @@ public class KafkaErrorsConfig {
                             );
                         }
                 );
+
+        recuperador.setFailIfSendResultIsError(true);
 
         DefaultErrorHandler handler = new DefaultErrorHandler(
                 recuperador,
