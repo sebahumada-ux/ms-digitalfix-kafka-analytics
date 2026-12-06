@@ -199,7 +199,7 @@ La configuración inicial contempla:
 | Particiones | 3 |
 | Factor de replicación | 3 |
 | Réplicas mínimas sincronizadas | 2 |
-| Retención | 7 días |
+| Retención | Órdenes: 30 días; analítica: 7 días; DLT: 14 días |
 | Política de limpieza | delete |
 
 La creación y configuración de los tópicos se encuentra en:
@@ -612,7 +612,7 @@ Los comandos se ejecutan desde el directorio padre que contiene los repositorios
 ### Iniciar infraestructura Kafka
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml up -d
+docker compose -f digitalfix-infra/kafka/docker-compose.yml up -d
 ```
 
 ### Inicializar tópicos
@@ -620,25 +620,25 @@ docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.ym
 Una vez que los brokers estén operativos:
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
 ```
 
 ### Iniciar Kafka Admin y Kafka Analytics
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
 ```
 
 ### Verificar contenedores
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps ps
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps ps
 ```
 
 ### Consultar logs
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps logs --tail=50 kafka-analytics
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps logs --tail=50 kafka-analytics
 ```
 
 ## Pruebas de funcionamiento
@@ -844,3 +844,7 @@ Actualmente se encuentran implementados:
 - Acceso mediante HTTPS.
 - Integración con los microservicios de DigitalFix.
 - Código fuente y documentación publicados en GitHub.
+
+## Cierre EFT — 6 de diciembre de 2026
+
+Se consume JSON mediante deserialización tipada y manejo de errores, conservando el contenido original de mensajes inválidos al derivarlos al DLT. Los grupos digitalfix-analytics-workorders y digitalfix-analytics-metrics son independientes; Notify incorpora un tercer grupo digitalfix-notify-auditoria. Se verificaron en AWS dos eventos de una misma orden (CREADA y ASIGNADA), métricas y DLT con payload inválido. Las métricas son acumuladas en memoria y pueden reiniciarse al recrear el servicio; los tópicos y offsets persisten de forma independiente.
